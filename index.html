@@ -191,7 +191,7 @@
         }
         .input-value-lg { font-size: 28px; }
 
-        /* 2行構成テンキー（iPhone: 5列 + 9列 / iPad: 6列 + 9列） */
+        /* テンキー共通コンテナ */
         .keypad-container {
             padding: 0;
             background: #151517;
@@ -203,6 +203,19 @@
             overflow: hidden;
             border: 1px solid var(--ios-border);
             border-top: none;
+        }
+
+        /* iPhone用 標準4×4テンキー（768px未満で表示） */
+        .keypad-container.keypad-iphone {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1px;
+            background: #333;
+        }
+
+        /* iPad用 2行構成テンキー（768px未満では非表示） */
+        .keypad-container.keypad-ipad {
+            display: none;
         }
 
         .keypad-row-1 {
@@ -242,6 +255,22 @@
         .keypad-row-1 .key-btn:last-child,
         .keypad-row-2 .key-btn:last-child {
             border-right: none;
+        }
+        .keypad-iphone .key-btn {
+            height: 48px;
+            border-right: none;
+            font-size: 1.35rem;
+        }
+        .keypad-iphone .key-btn.gray-control {
+            font-size: 1.2rem;
+        }
+        .keypad-iphone .key-btn.key-zero {
+            grid-column: span 2;
+        }
+        .keypad-iphone .key-btn.key-enter {
+            grid-row: span 2;
+            height: auto;
+            font-size: 1.5rem;
         }
         .key-btn:active {
             background: #18181a;
@@ -484,10 +513,16 @@
             }
             .input-value-lg { font-size: 34px; }
 
-            /* iPadテンキー（6列 + 9列） */
+            /* iPadテンキー（6列 + 9列を表示、iPhone用4×4テンキーは非表示） */
             .keypad-container {
                 margin: 0;
                 border-radius: 0 0 14px 14px;
+            }
+            .keypad-container.keypad-iphone {
+                display: none !important;
+            }
+            .keypad-container.keypad-ipad {
+                display: flex !important;
             }
             .keypad-row-1 {
                 grid-template-columns: repeat(6, 1fr);
@@ -652,28 +687,52 @@
                     </div>
 
                     <!-- 横切込 テンキー -->
-                    <div id="keypadArea" class="keypad-container">
-                        <div class="keypad-row-1">
-                            <button type="button" class="key-btn ipad-key-history" onclick="toggleIpadHistory(true)">履歴</button>
-                            <button type="button" class="key-btn gray-control text-[1.1rem]" onclick="pressSideKey('allClear')">AC</button>
-                            <button type="button" class="key-btn text-[1.15rem]" onclick="pressSideKey('00')">00</button>
-                            <button type="button" class="key-btn text-[1.25rem]" onclick="pressSideKey('0')">0</button>
-                            <button type="button" class="key-btn gray-control text-[1.15rem]" onclick="pressSideKey('clear')">C</button>
-                            <button type="button" class="key-btn enter-key text-[1.4rem] font-bold" onclick="pressSideKey('enter')">
-                                <span class="label-iphone">⏎</span>
-                                <span class="label-ipad">保存</span>
-                            </button>
-                        </div>
-                        <div class="keypad-row-2">
-                            <button type="button" class="key-btn" onclick="pressSideKey('1')">1</button>
-                            <button type="button" class="key-btn" onclick="pressSideKey('2')">2</button>
-                            <button type="button" class="key-btn" onclick="pressSideKey('3')">3</button>
-                            <button type="button" class="key-btn" onclick="pressSideKey('4')">4</button>
-                            <button type="button" class="key-btn" onclick="pressSideKey('5')">5</button>
-                            <button type="button" class="key-btn" onclick="pressSideKey('6')">6</button>
+                    <div id="keypadArea">
+                        <!-- iPhone用 標準4×4テンキー -->
+                        <div class="keypad-container keypad-iphone">
                             <button type="button" class="key-btn" onclick="pressSideKey('7')">7</button>
                             <button type="button" class="key-btn" onclick="pressSideKey('8')">8</button>
                             <button type="button" class="key-btn" onclick="pressSideKey('9')">9</button>
+                            <button type="button" class="key-btn gray-control" onclick="pressSideKey('clear')">C</button>
+
+                            <button type="button" class="key-btn" onclick="pressSideKey('4')">4</button>
+                            <button type="button" class="key-btn" onclick="pressSideKey('5')">5</button>
+                            <button type="button" class="key-btn" onclick="pressSideKey('6')">6</button>
+                            <button type="button" class="key-btn gray-control" onclick="pressSideKey('allClear')">AC</button>
+
+                            <button type="button" class="key-btn" onclick="pressSideKey('1')">1</button>
+                            <button type="button" class="key-btn" onclick="pressSideKey('2')">2</button>
+                            <button type="button" class="key-btn" onclick="pressSideKey('3')">3</button>
+                            <button type="button" class="key-btn enter-key key-enter font-bold" onclick="pressSideKey('enter')">⏎</button>
+
+                            <button type="button" class="key-btn key-zero" onclick="pressSideKey('0')">0</button>
+                            <button type="button" class="key-btn" onclick="pressSideKey('00')">00</button>
+                        </div>
+
+                        <!-- iPad用 2行構成テンキー（既存維持） -->
+                        <div class="keypad-container keypad-ipad">
+                            <div class="keypad-row-1">
+                                <button type="button" class="key-btn ipad-key-history" onclick="toggleIpadHistory(true)">履歴</button>
+                                <button type="button" class="key-btn gray-control text-[1.1rem]" onclick="pressSideKey('allClear')">AC</button>
+                                <button type="button" class="key-btn text-[1.15rem]" onclick="pressSideKey('00')">00</button>
+                                <button type="button" class="key-btn text-[1.25rem]" onclick="pressSideKey('0')">0</button>
+                                <button type="button" class="key-btn gray-control text-[1.15rem]" onclick="pressSideKey('clear')">C</button>
+                                <button type="button" class="key-btn enter-key text-[1.4rem] font-bold" onclick="pressSideKey('enter')">
+                                    <span class="label-iphone">⏎</span>
+                                    <span class="label-ipad">保存</span>
+                                </button>
+                            </div>
+                            <div class="keypad-row-2">
+                                <button type="button" class="key-btn" onclick="pressSideKey('1')">1</button>
+                                <button type="button" class="key-btn" onclick="pressSideKey('2')">2</button>
+                                <button type="button" class="key-btn" onclick="pressSideKey('3')">3</button>
+                                <button type="button" class="key-btn" onclick="pressSideKey('4')">4</button>
+                                <button type="button" class="key-btn" onclick="pressSideKey('5')">5</button>
+                                <button type="button" class="key-btn" onclick="pressSideKey('6')">6</button>
+                                <button type="button" class="key-btn" onclick="pressSideKey('7')">7</button>
+                                <button type="button" class="key-btn" onclick="pressSideKey('8')">8</button>
+                                <button type="button" class="key-btn" onclick="pressSideKey('9')">9</button>
+                            </div>
                         </div>
                     </div>
 
@@ -721,7 +780,29 @@
                     </div>
 
                     <!-- 縦切込 テンキー -->
-                    <div class="keypad-container">
+                    <!-- iPhone用 標準4×4テンキー -->
+                    <div class="keypad-container keypad-iphone">
+                        <button type="button" class="key-btn" onclick="pressHeightKey('7')">7</button>
+                        <button type="button" class="key-btn" onclick="pressHeightKey('8')">8</button>
+                        <button type="button" class="key-btn" onclick="pressHeightKey('9')">9</button>
+                        <button type="button" class="key-btn gray-control" onclick="pressHeightKey('clear')">C</button>
+
+                        <button type="button" class="key-btn" onclick="pressHeightKey('4')">4</button>
+                        <button type="button" class="key-btn" onclick="pressHeightKey('5')">5</button>
+                        <button type="button" class="key-btn" onclick="pressHeightKey('6')">6</button>
+                        <button type="button" class="key-btn gray-control" onclick="pressHeightKey('allClear')">AC</button>
+
+                        <button type="button" class="key-btn" onclick="pressHeightKey('1')">1</button>
+                        <button type="button" class="key-btn" onclick="pressHeightKey('2')">2</button>
+                        <button type="button" class="key-btn" onclick="pressHeightKey('3')">3</button>
+                        <button type="button" class="key-btn enter-key key-enter font-bold" onclick="pressHeightKey('enter')">⏎</button>
+
+                        <button type="button" class="key-btn key-zero" onclick="pressHeightKey('0')">0</button>
+                        <button type="button" class="key-btn" onclick="pressHeightKey('00')">00</button>
+                    </div>
+
+                    <!-- iPad用 2行構成テンキー（既存維持） -->
+                    <div class="keypad-container keypad-ipad">
                         <div class="keypad-row-1">
                             <button type="button" class="key-btn ipad-key-history" onclick="toggleIpadHistory(true)">履歴</button>
                             <button type="button" class="key-btn gray-control text-[1.1rem]" onclick="pressHeightKey('allClear')">AC</button>

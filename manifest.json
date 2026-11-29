@@ -2,6 +2,7 @@
   "name": "切込寸法計算 - KYOWA ROOF",
   "short_name": "切込",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
